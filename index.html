@@ -1,0 +1,1062 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Object Hub</title>
+<style>
+:root{--bg:#101010;--panel:#202020;--red:#e50914;--text:#fff;--muted:#aaa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{position:sticky;top:0;z-index:100;height:68px;background:#090909;display:flex;align-items:center;padding:0 5%;gap:30px;border-bottom:1px solid #222}
+.logo{color:var(--red);font-size:27px;font-weight:900;text-decoration:none;cursor:pointer}
+nav{display:flex;gap:20px}
+nav a{color:#ddd;text-decoration:none;font-size:14px;cursor:pointer;white-space:nowrap}
+nav a:hover{color:white}
+.search{margin-left:auto}
+.search input{background:#222;border:1px solid #555;color:white;padding:10px 13px;border-radius:4px;width:190px}
+main{min-height:80vh;padding:35px 5% 60px}
+.view{display:none}.view.active{display:block}
+h1{font-size:36px;margin:10px 0}
+h2{font-size:23px;margin-bottom:18px}
+.subtitle{color:var(--muted);margin-bottom:30px}
+.hero{min-height:390px;border-radius:9px;display:flex;align-items:end;padding:35px;margin-bottom:45px;background:linear-gradient(0deg,#000 0%,transparent 90%),linear-gradient(90deg,#111 0%,transparent 100%),url("https://upload.wikimedia.org/wikipedia/commons/3/3a/Characters_of_Battle_for_Dream_Island_Season_1.png");background-size:cover;background-position:center}
+.hero-content{max-width:550px}.hero h1{font-size:clamp(35px,6vw,65px)}
+.hero p{color:#ddd;line-height:1.6}
+.button{padding:12px 20px;border:0;border-radius:4px;background:var(--red);color:white;font-weight:bold;cursor:pointer}
+.button:hover{background:#b20710}.secondary{background:#333}
+.creator-grid,.show-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.show-card{background:var(--panel);border-radius:7px;overflow:hidden;cursor:pointer;transition:transform .2s,background .2s}
+.show-card:hover{transform:scale(1.04);background:#303030}
+.show-card img{width:100%;height:160px;object-fit:cover;display:block}
+.card-info{padding:15px}.card-info h3{margin:0 0 7px}
+.card-info p{color:var(--muted);font-size:13px;margin:0}
+.creator-section{margin-bottom:45px}
+.creator-section h2{border-left:4px solid var(--red);padding-left:13px}
+.episode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:23px 16px}
+.episode-card{cursor:pointer;transition:transform .2s;min-width:0}
+.episode-card:hover{transform:scale(1.05)}
+.episode-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:5px;background:#303030}
+.episode-card h3{font-size:14px;margin:8px 0 4px}
+.episode-card p{color:var(--muted);font-size:12px;margin:0}
+.player-box{max-width:950px;margin-top:25px}
+.player{width:100%;aspect-ratio:16/9;background:black;border-radius:7px;overflow:hidden}
+.player iframe{width:100%;height:100%;border:0}
+.player-details{padding:15px 0}.player-details p{color:var(--muted)}
+.back-button{background:transparent;color:#ddd;border:1px solid #555;padding:9px 15px;border-radius:4px;cursor:pointer;margin-bottom:20px}
+.back-button:hover{background:#333}
+.search-results{margin-top:25px}.empty{color:var(--muted);padding:25px 0}
+.vote-controls{display:flex;flex-wrap:wrap;gap:12px;margin:25px 0}
+.vote-controls select{background:#222;color:white;border:1px solid #555;border-radius:5px;padding:12px 15px;min-width:190px;font-size:14px}
+.vote-heading{margin-top:30px;border-left:4px solid var(--red);padding-left:13px}
+.vote-summary{color:var(--muted);margin:12px 0 25px}
+.vote-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:18px}
+.vote-card{background:var(--panel);border-radius:8px;overflow:hidden;text-align:center;padding-bottom:17px;transition:transform .2s,background .2s}
+.vote-card:hover{transform:translateY(-4px);background:#303030}
+.vote-card img{width:100%;height:145px;object-fit:contain;padding:12px;background:#181818}
+.vote-card h3{font-size:16px;margin:13px 5px 7px}
+.vote-count{color:#fff;font-size:22px;font-weight:bold}
+.vote-label{color:var(--muted);font-size:12px}
+.vote-safe{color:#57c878}.vote-eliminated{color:#ff5555}
+.vote-note{background:#202020;border-left:4px solid #777;border-radius:5px;padding:17px;margin-top:25px;line-height:1.6}
+.vote-total{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#202020;border-radius:6px;padding:17px;margin:25px 0}
+.vote-total strong{color:white}
+.wiki-tools{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+.wiki-tools input,.wiki-tools select{background:#222;color:white;border:1px solid #555;border-radius:5px;padding:12px 14px;font-size:14px}
+.wiki-tools input{flex:1;min-width:220px}.wiki-tools select{min-width:160px}
+.wiki-count{color:var(--muted);margin:0 0 20px}
+.wiki-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.wiki-card{background:var(--panel);border-radius:8px;overflow:hidden;min-width:0;cursor:pointer;transition:transform .2s,background .2s}
+.wiki-card:hover{transform:translateY(-4px);background:#303030}
+.wiki-image-wrap{height:170px;background:#181818;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.wiki-image-wrap img{width:100%;height:100%;object-fit:contain;padding:10px}
+.wiki-image-fallback{color:#777;font-size:42px;font-weight:bold}
+.wiki-card-info{padding:13px}.wiki-card-info h3{margin:0 0 7px;font-size:16px}
+.wiki-season{color:#ff7777;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px}
+.wiki-description{color:#bbb;font-size:12px;line-height:1.5;margin:9px 0 0}
+.wiki-source{color:#888;font-size:11px;margin-top:24px;line-height:1.5}
+.wiki-source a{color:#ddd}.wiki-loading{color:var(--muted);padding:20px 0}
+.wiki-modal[hidden]{display:none}
+.wiki-modal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:20px}
+.wiki-modal-content{position:relative;background:#202020;border:1px solid #444;border-radius:10px;width:100%;max-width:650px;max-height:85vh;overflow-y:auto;padding:25px}
+.wiki-modal-close{position:absolute;top:12px;right:15px;background:#333;color:white;border:0;border-radius:5px;padding:8px 12px;font-size:18px;cursor:pointer}
+.wiki-modal-image{width:100%;height:230px;object-fit:contain;background:#181818;border-radius:7px;margin:25px 0 15px}
+.wiki-modal-fallback{height:230px;display:flex;align-items:center;justify-content:center;background:#181818;border-radius:7px;color:#777;font-size:75px;font-weight:bold;margin:25px 0 15px}
+.wiki-modal-description{color:#ccc;line-height:1.7;margin:15px 0 22px}
+.wiki-modal-link{display:inline-block;color:white;background:var(--red);padding:11px 17px;border-radius:5px;text-decoration:none;font-weight:bold}
+.wiki-modal-link:hover{background:#b20710}
+footer{padding:30px 5%;color:#777;border-top:1px solid #222;font-size:12px}
+@media(max-width:650px){
+header{height:auto;min-height:65px;flex-wrap:wrap;padding:12px 4%;gap:12px}
+nav{order:3;width:100%;overflow-x:auto;padding-bottom:5px}
+.search input{width:125px}main{padding:25px 4%}
+.hero{min-height:320px;padding:20px}
+.episode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vote-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" onclick="goHome()">OBJECT HUB</a>
+<nav>
+<a onclick="goHome()">Home</a>
+<a onclick="openVotingHistory()">Voting History</a>
+<a onclick="openWiki()">Wiki</a>
+<a onclick="openBFDIA5b()">Play BFDIA 5b</a>
+</nav>
+<div class="search"><input id="searchInput" placeholder="Search episodes..." type="search"></div>
+</header>
+
+<main>
+<section class="view active" id="homeView">
+<div class="hero">
+<div class="hero-content">
+<h1>OBJECT HUB</h1>
+<p>Discover object shows, explore episodes, and watch your favourite object shows.</p>
+<button class="button" onclick="browseShows()">Browse Shows</button>
+</div>
+</div>
+
+<div class="creator-section">
+<h2>Made by jacknjellify</h2>
+<div class="show-grid">
+<div class="show-card" onclick="openShow('bfdi')">
+<img src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Characters_of_Battle_for_Dream_Island_Season_1.png" alt="BFDI">
+<div class="card-info"><h3>Battle for Dream Island</h3><p>Season 1 · BFDI</p></div>
+</div>
+<div class="show-card" onclick="openShow('bfdia')">
+<img src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Characters_of_Battle_for_Dream_Island_Season_1.png" alt="BFDIA">
+<div class="card-info"><h3>Battle for Dream Island Again</h3><p>Season 2 · BFDIA</p></div>
+</div>
+<div class="show-card" onclick="openShow('idfb')">
+<img src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Characters_of_Battle_for_Dream_Island_Season_1.png" alt="IDFB">
+<div class="card-info"><h3>dnalsI maerD roF elttaB</h3><p>Season 3 · IDFB</p></div>
+</div>
+<div class="show-card" onclick="openShow('bfb')">
+<img src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Characters_of_Battle_for_Dream_Island_Season_1.png" alt="BFB">
+<div class="card-info"><h3>Battle for B.F.D.I</h3><p>Season 4 · BFB</p></div>
+</div>
+</div>
+</div>
+
+<div class="creator-section">
+<h2>Made by JammedJacket</h2>
+<div class="show-grid">
+<div class="show-card" onclick="openShow('animaticbattle')">
+<img src="https://img.youtube.com/vi/CjbUT7C5VY8/hqdefault.jpg" alt="Animatic Battle">
+<div class="card-info"><h3>Animatic Battle</h3><p>5 Episodes</p></div>
+</div>
+<div class="show-card" onclick="openShow('objectfool')">
+<img src="https://img.youtube.com/vi/X-sVrwbqIy8/hqdefault.jpg" alt="Object Fool">
+<div class="card-info"><h3>Object Fool</h3><p>9 Episodes</p></div>
+</div>
+</div>
+</div>
+
+<div class="creator-section">
+<h2>Made by <a href="https://www.youtube.com/@AnimationEpic" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">AnimationEpic</a></h2>
+<div class="show-grid">
+<div class="show-card" onclick="openShow('ii')">
+<img src="https://img.youtube.com/vi/lcGtU2eYeyU/hqdefault.jpg" alt="Inanimate Insanity">
+<div class="card-info"><h3>Inanimate Insanity</h3><p>3 Seasons · Inanimate Insanity, II, Invitational</p></div>
+</div>
+</div>
+</div>
+
+<div class="creator-section">
+<h2>Short shows</h2>
+<div class="show-grid">
+<div class="show-card" onclick="openShow('objectfool')">
+<img src="https://img.youtube.com/vi/X-sVrwbqIy8/hqdefault.jpg" alt="Object Fool">
+<div class="card-info"><h3>Object Fool</h3><p>9 Episodes</p></div>
+</div>
+<div class="show-card" onclick="openShow('the100character')">
+<img src="https://img.youtube.com/vi/DPboMnnHOTg/hqdefault.jpg" alt="The 100 Character Object Show">
+<div class="card-info"><h3>The 100 Character Object Show</h3><p>20 Episodes · Short Show</p></div>
+</div>
+<div class="show-card" onclick="openShow('battleforgrandma')">
+<img src="https://img.youtube.com/vi/g68TzTVFz-k/hqdefault.jpg" alt="Battle for Grandma">
+<div class="card-info"><h3>Battle for Grandma</h3><p>9 Episodes · Short Show</p></div>
+</div>
+<div class="show-card" onclick="openShow('5sobe')">
+<img src="https://img.youtube.com/vi/uqMFmrvsIMI/hqdefault.jpg" alt="5 Secondly Object Show">
+<div class="card-info"><h3>5 Secondly Object Show</h3><p>4 Seasons · 29 Episodes</p></div>
+</div>
+</div>
+</div>
+
+<div class="creator-section">
+<h2>Made by Cheesy Hfj</h2>
+<div class="show-grid">
+<div class="show-card" onclick="openShow('one')">
+<img src="https://img.youtube.com/vi/cE2hd1mKDZM/hqdefault.jpg" alt="ONE">
+<div class="card-info"><h3>ONE</h3><p>18 Episodes</p></div>
+</div>
+</div>
+</div>
+
+<div class="creator-section">
+<h2>Made by Geobread</h2>
+<div class="show-grid">
+<div class="show-card" onclick="openShow('the100character')">
+<img src="https://img.youtube.com/vi/DPboMnnHOTg/hqdefault.jpg" alt="The 100 Character Object Show">
+<div class="card-info"><h3>The 100 Character Object Show</h3><p>20 Episodes</p></div>
+</div>
+</div>
+</div>
+
+<div class="creator-section">
+<h2>Non-Competition Series</h2>
+<div class="show-grid">
+<div class="show-card" onclick="openShow('one')">
+<img src="https://img.youtube.com/vi/cE2hd1mKDZM/hqdefault.jpg" alt="ONE">
+<div class="card-info"><h3>ONE</h3><p>18 Episodes · Non-Competition</p></div>
+</div>
+<div class="show-card" onclick="openShow('thenightlymanor')">
+<img src="https://img.youtube.com/vi/T1w9gjxShbo/hqdefault.jpg" alt="The Nightly Manor">
+<div class="card-info"><h3>The Nightly Manor</h3><p>6 Parts · 2 Chapters · Non-Competition</p></div>
+</div>
+</div>
+</div>
+
+<div class="creator-section">
+<h2>Made by Allenimations</h2>
+<div class="show-grid">
+<div class="show-card" onclick="openShow('thenightlymanor')">
+<img src="https://img.youtube.com/vi/T1w9gjxShbo/hqdefault.jpg" alt="The Nightly Manor">
+<div class="card-info"><h3>The Nightly Manor</h3><p>6 Parts · 2 Chapters</p></div>
+</div>
+</div>
+</div>
+
+<div class="creator-section">
+<h2>Made by Sacri</h2>
+<div class="show-grid">
+<div class="show-card" onclick="openShow('beansshow')">
+<img src="https://img.youtube.com/vi/k6EQHD4oD9I/hqdefault.jpg" alt="Bean's Show">
+<div class="card-info"><h3>Bean's Show</h3><p>9 Episodes</p></div>
+</div>
+<div class="show-card" onclick="openShow('battleforgrandma')">
+<img src="https://img.youtube.com/vi/g68TzTVFz-k/hqdefault.jpg" alt="Battle for Grandma">
+<div class="card-info"><h3>Battle for Grandma</h3><p>9 Episodes</p></div>
+</div>
+<div class="show-card" onclick="openShow('5sobe')">
+<img src="https://img.youtube.com/vi/uqMFmrvsIMI/hqdefault.jpg" alt="5 Secondly Object Show">
+<div class="card-info"><h3>5 Secondly Object Show</h3><p>4 Seasons · 29 Episodes</p></div>
+</div>
+<div class="show-card" onclick="openShow('burner')">
+<img src="https://img.youtube.com/vi/tw-EVHk3btQ/hqdefault.jpg" alt="BURNER">
+<div class="card-info"><h3>BURNER</h3><p>5 Episodes</p></div>
+</div>
+</div>
+</div>
+
+<div class="creator-section">
+<h2>Perfect if you're bored</h2>
+<div class="show-grid">
+<div class="show-card" onclick="openShow('objectfool')">
+<img src="https://img.youtube.com/vi/X-sVrwbqIy8/hqdefault.jpg" alt="Object Fool">
+<div class="card-info"><h3>Object Fool</h3><p>9 Episodes</p></div>
+</div>
+<div class="show-card" onclick="openShow('animaticbattle')">
+<img src="https://img.youtube.com/vi/CjbUT7C5VY8/hqdefault.jpg" alt="Animatic Battle">
+<div class="card-info"><h3>Animatic Battle</h3><p>5 Episodes</p></div>
+</div>
+<div class="show-card" onclick="openShow('5sobe')">
+<img src="https://img.youtube.com/vi/uqMFmrvsIMI/hqdefault.jpg" alt="5 Secondly Object Show">
+<div class="card-info"><h3>5 Secondly Object Show</h3><p>4 Seasons · 29 Episodes</p></div>
+</div>
+<div class="show-card" onclick="openShow('battleforgrandma')">
+<img src="https://img.youtube.com/vi/g68TzTVFz-k/hqdefault.jpg" alt="Battle for Grandma">
+<div class="card-info"><h3>Battle for Grandma</h3><p>9 Episodes</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="view" id="showView">
+<button class="back-button" onclick="goHome()">← Home</button>
+<h1 id="showTitle"></h1>
+<p class="subtitle" id="showSubtitle"></p>
+<div id="seasonControls"></div>
+<div class="episode-grid" id="episodeGrid"></div>
+</section>
+
+<section class="view" id="playerView">
+<button class="back-button" onclick="backToEpisodes()">← Episodes</button>
+<h1 id="playerShowTitle"></h1>
+<div class="player-box">
+<div class="player" id="videoPlayer"></div>
+<div class="player-details">
+<h2 id="videoTitle"></h2>
+<p id="videoDescription"></p>
+<button class="button secondary" onclick="playPrevious()">⏮ Previous</button>
+<button class="button" onclick="playNext()">Next ⏭</button>
+</div>
+</div>
+</section>
+
+<section class="view" id="searchView">
+<button class="back-button" onclick="goHome()">← Home</button>
+<h1>Search results</h1>
+<p class="subtitle" id="searchSubtitle"></p>
+<div class="episode-grid" id="searchResults"></div>
+</section>
+
+<section class="view" id="votingView">
+<button class="back-button" onclick="goHome()">← Home</button>
+<h1>Voting History</h1>
+<p class="subtitle">Explore contestant votes from each episode.</p>
+<div class="vote-controls">
+<select id="voteShowSelect" onchange="changeVoteShow()">
+<option value="bfdi">Battle for Dream Island</option>
+<option value="bfdia">Battle for Dream Island Again</option>
+<option value="idfb">IDFB</option>
+<option value="bfb">Battle for B.F.D.I</option>
+</select>
+<select id="voteEpisodeSelect" onchange="renderVotingHistory()"><option value="2">Episode 2</option></select>
+</div>
+<div id="votingContent"></div>
+</section>
+
+<section class="view" id="wikiView">
+<button class="back-button" onclick="goHome()">← Home</button>
+<h1>BFDI Wiki</h1>
+<p class="subtitle">Explore contestants and hosts from across the BFDI seasons.</p>
+<div class="wiki-tools">
+<input id="wikiSearch" type="search" placeholder="Search characters..." oninput="renderWiki()">
+<select id="wikiSeasonFilter" onchange="renderWiki()">
+<option value="all">All categories</option>
+<option value="BFDI">BFDI</option><option value="BFDIA">BFDIA</option>
+<option value="IDFB">IDFB</option><option value="BFB">BFB</option>
+<option value="TPOT">TPOT</option><option value="BFDIE">BFDIE</option>
+<option value="Failed Debutants">Failed Debutants</option><option value="Hosts">Hosts</option>
+</select>
+</div>
+<p class="wiki-count" id="wikiCount">Loading character directory...</p>
+<div class="wiki-grid" id="wikiCharacters"></div>
+<div class="wiki-modal" id="wikiModal" hidden onclick="closeWikiModal(event)">
+<div class="wiki-modal-content" onclick="event.stopPropagation()">
+<button class="wiki-modal-close" onclick="closeWikiModal()">✕</button>
+<div id="wikiModalContent"></div>
+</div>
+</div>
+<p class="wiki-source">Character summaries and available thumbnails are loaded from the <a href="https://battlefordreamisland.fandom.com/wiki/List_of_Battle_for_Dream_Island_characters" target="_blank" rel="noopener">Battle for Dream Island Wiki</a>. Some pages may not have a thumbnail or description available.</p>
+</section>
+</main>
+
+<footer>OBJECT HUB · FAN-MADE OBJECT SHOW LIBRARY</footer>
+
+<script>
+/* YOUTUBE IFRAME API - AUTOMATIC NEXT EPISODE */
+let youtubePlayer=null;
+let youtubeAPIReady=false;
+let youtubeAPILoading=false;
+
+function loadYouTubeAPI(){
+    if(window.YT&&window.YT.Player){
+        youtubeAPIReady=true;
+        createYouTubePlayer();
+        return;
+    }
+    if(youtubeAPILoading)return;
+    youtubeAPILoading=true;
+    const script=document.createElement("script");
+    script.src="https://www.youtube.com/iframe_api";
+    document.head.appendChild(script);
+}
+
+window.onYouTubeIframeAPIReady=function(){
+    youtubeAPIReady=true;
+    youtubeAPILoading=false;
+    createYouTubePlayer();
+};
+
+function createYouTubePlayer(){
+    const iframe=document.getElementById("youtubePlayer");
+    if(!iframe||!window.YT||!window.YT.Player)return;
+    if(!document.getElementById("playerView").classList.contains("active"))return;
+    if(youtubePlayer){
+        try{youtubePlayer.destroy()}catch(error){console.warn(error)}
+        youtubePlayer=null;
+    }
+    youtubePlayer=new YT.Player("youtubePlayer",{
+        events:{
+            onStateChange:function(event){
+                if(event.data===YT.PlayerState.ENDED)playNext();
+            }
+        }
+    });
+}
+
+/* EPISODE DATABASE */
+const shows={
+bfdi:{
+title:"Battle for Dream Island",subtitle:"Season 1 · BFDI",creator:"jacknjellify",
+episodes:[
+["1a","Take the Plunge (Part 1)","YQa2-DY7Y_Q"],
+["1b","Take the Plunge (Part 2)","8LY0o_CgPR8"],
+["2","Barriers and Pitfalls","JfzEO9-Zlhw"],
+["3","Are You Smarter Than a Snowball?","rhkgOXksmaY"],
+["4","Sweet Tooth","cdmVPHdpECM"],
+["5","Bridge Crossing","xHI-iKm31us"],
+["6","Power of Three","6vGgsXO57bs"],
+["7","Puzzling Mysteries","Ze1p7bYXw0g"],
+["8","Cycle of Life","g0wCF04ddnw"],
+["9","Insectophobe's Nightmare","ylVsfdU5pxo"],
+["10","Crybaby!","Eg5Ja23HfhY"],
+["11","Lofty","yhkDgX2b7po"],
+["12","A Leg Up in the Race","U4sp10HUI6Y"],
+["13","Don't Lose Your Marbles","BQBmKvRd0B0"],
+["14","Half a Loaf Is Better Than None","yZqh3l3-pTM"],
+["15","Vomitaco","pf9FHBM0SLQ"],
+["16","Bowling, Now with Explosions!","nAKk0gm73K0"],
+["17","The Reveal","Xmh7M7TXDRE"],
+["18","Reveal Novum","x4K1xKHwp0E"],
+["19","Rescission","4pR6Y3_ahS8"],
+["20","Gardening Hero","J9udiROQchg"],
+["21","The Glistening","6OfKK5Rt3fY"],
+["22","Don't Pierce My Flesh","GfFkiGgY6Pk"],
+["23","Hurtful!","KLwgTM7HBhw"],
+["24","Insectophobe's Nightmare 2","PigChYq_FrM"],
+["25","Return of the Hang Glider","ye_HKD_C5o0"]
+]},
+bfdia:{
+title:"Battle for Dream Island Again",subtitle:"Season 2 · BFDIA",creator:"jacknjellify",
+episodes:[
+["1","Yeah, Who? I Wanna Know","26FJTtLOu2s"],["2","Get Digging","hsprecnxSsE"],
+["3","Insectophobe's Nightmare 3","dXUE7OFij_I"],["4","Zeeky Boogy Doog","E174ogB49xs"],
+["5a","Get in the Van","4q77g4xo9ic"],["5b","BFDIA 5b","emDpKog8v6w"],
+["5c","No More Snow!","YrsRLT3u0Cg"],["5d","It's a Monster","kaFpfSHllOw"],
+["5e","The Long-lost Yoyle City","kaFpfSHllOw"],["6","Well Rested","RZB7nTzSl3g"],
+["7","Intruder Alert","qGqde_06qj8"],["8","Meaty","kTcfak9R-ok"],
+["9","Catch These Hands","kuh1rlW4OyQ"],["10","Taste the Sweetness","S2JV2nT_5FM"],
+["11","Lots of Mud","lcObRZOVdRM"],["12","Insectophobe's Nightmare 4","qNKPTAEzXTw"],
+["13","Well, Look Who It Is!","S9NCSb6wAU8"],["14","PointyPointyPointy ♫","T2NuWcd0t_U"],
+["15","Spore Day","RO3ujKZo96c"],["16","Respect to the Wicked","8xdb6iS_uRY"],
+["17","Start the Shift","WGgLMJsimE8"],["18","Airplanes in the Night Sky","bkqv3uPIWOg"],
+["19","🥚","azNk6M0-mto"],["20","Launch Party","Q-Angwav-uI"],
+["21","We're Not Friends","oPFuC7IcTiU"],["22","I'm the Main Character","b8vUzNczUbo"],
+["23","Shattered!","Z7BX7lUbPF0"],["24","Say Hijack","oHDj5YSKOYM"],
+["25","She Deserves This","hTK2jHPtv5o"]
+]},
+idfb:{title:"dnalsI maerD roF elttaB",subtitle:"Season 3 · IDFB",creator:"jacknjellify",episodes:[["1","Welcome Back","2Jw0dhwmi3o"]]},
+bfb:{
+title:"Battle for B.F.D.I",subtitle:"Season 4 · BFB",creator:"jacknjellify",
+episodes:[
+["1","Getting Teardrop to Talk","m_7nnajnaI8"],["2","Lick Your Way to Freedom","5X8AC3rBRG0"],
+["3","Why Would You Do This on a Swingset","AiBqyXNtOEs"],["4","Today's Very Special Episode","MiZ8V3NHwfM"],
+["5","Fortunate Ben","K-JvpRzBmBA"],["6","Four Goes Too Far","ES9CvQRJqRM"],
+["7","The Liar Ball You Don't Want","SDaS5VNbVOo"],["8","Questions Answered","v0aB4IWiDfs"],
+["9","This Episode Is About Basketball","ukj5Rnr-nX8"],["10","Enter the Exit","DGIZyD5-5gE"],
+["11","Get to the Top in 500 Steps","X7ZoFJhBE5o"],["12","What Do You Think of Roleplay?","KOUP8AGYdr8"],
+["13","Return of the Rocket Ship","QmP-K0zVoR0"],["14","Don't Dig Straight Down","FDoY1zaWB4I"],
+["15","The Four is Lava","gI40pUTzGPI"],["16","The Escape from Four","gs3lqEJHSnA"],
+["17","X Marks the Spot","oav0TXI6bqc"],["18","Take the Tower","8HATkU_F0iE"],
+["19","How Loe Can You Grow?","1YwDVqaszdU"],["20","A Taste of Space","gu8nQFHHD9w"],
+["21","Let's Raid The Warehouse","fpnp3jRxRTs"],["22","Who Stole Donut's Diary?","wluh0U2wZuY"],
+["23","Fashion For Your Face!","UUwZw_y6kpQ"],["24","The Game Has Changed","PRQP-UPy6cQ"],
+["25","The Tweested Temple","uVIXVFZOxKQ"],["26","The Hidden Contestant","5qSmQuBma3c"],
+["27","Uprooting Everything","mHq89x2z2Lc"],["28","B.F.B. = Back From Beginning","bVTyUTDSF9A"],
+["29","SOS (Save Our Show)","nVQqDcKAmzg"],["30","Chapter Complete","KRUHJDB75IE"]
+]},
+animaticbattle:{
+title:"Animatic Battle",subtitle:"5 Episodes",creator:"JammedJacket",
+episodes:[
+["1","M Is For Magic","CjbUT7C5VY8"],["2","Caffeination Day","S5m9vxMLaVs"],
+["3","Seeds For Suckers","cc9vaq2QXkM"],["4A","Thank You For The Barbeque","QdbBWz3YA_8"],
+["4B","Props Dont Talk 4 there to b a 4B","qFyhNeVXqIE"]
+]},
+objectfool:{
+title:"Object Fool",subtitle:"9 Episodes",creator:"JammedJacket",
+episodes:[
+["1","Haha You Thought It Was GGG HAHAHA","X-sVrwbqIy8"],["2","Hongar","xyrXEe4bNgU"],
+["3","For Creepsington : )","ICQ7xd-tuxE"],["4","I Spy..The Book Series","PPiq0OTj2rs"],
+["5","It Was Dub Who Joined","Eb4OTVphEC4"],["6","It Took Four Weeks To Rename This","KkRaJnpuPQM"],
+["7","Sucker For Seeds","eKUQ2Ixgs2s"],["8","So Offended","cRb73LWfJi4"],["9","Negative Nancy","ZUhYuzKfHj8"]
+]},
+one:{
+title:"ONE",subtitle:"18 Episodes",creator:"Cheesy Hfj",
+episodes:[
+["1","Freefall","cE2hd1mKDZM"],["2","Just Tripped","gNMzzvNbhZo"],["3","Screwball","KJC7BiuwSp0"],
+["4","Walls","riXSyHcyq6k"],["5","Rhetorical Molds","h_dxq61_G9c"],["6","La Salle D'attente","jtD-Y_lmOqw"],
+["7","Starting Over","BjGTlxIiXjs"],["8","The Plug Dream","yM0is0NKYf8"],["9","Scatterbrain","TyL7np2vXhs"],
+["10","Rattlepate","OWHZ2zOgr9c"],["11","Bradley","0jq6sMEimPY"],["12","Batch Two","ZqwpZ09mbmo"],
+["13","Famous Last Words: It's No Code","raX54aw-bgc"],["14","Universe Modulation","wrkbSEBm5Fk"],
+["15","A Toast","GhqmJ-NdPEE"],["16","Bottle Episode","deMihzUA4hY"],["17","You Move, I Send","Ew6Ho9sStZ0"],
+["18","Self-Titled","8vRcG-ojfYc"]
+]},
+the100character:{
+title:"The 100 Character Object Show",subtitle:"20 Episodes · Short Show",creator:"Geobread",
+episodes:[
+["1","Absolute Farting Noises","DPboMnnHOTg"],
+["2","Sandal the Vandal","z-0L2can2NU"],
+["3","Hot Jelly Bean","vwc8wTZgVZM"],
+["4","It's a Good Day to be a Talker!","oAi5Lw5JHYA"],
+["5","A Wheely Unexpected Disaster","O6A1yPoetyE"],
+["6","A New Phase","uvO4lEe0s2s"],
+["7","Unexpected Rejoin","SE8ZvP7GhZ8"],
+["8","Aba-Claus","qCi5FIopbGA"],
+["9","Why You Wheely Should Never Rely on Wheels","bFlEEc0SSmk"],
+["10","Finger the Flinger","ldQVvAzZwxU"],
+["11","TNT's First Explosion","A0xbRUOulPg"],
+["12","Wheely, This Again?","27L4WcoVPwM"],
+["13","Unrigged Rejoin This Time","ZQ1O0YwA6ag"],
+["14","Lack of Smiles","A8ki9Bxmq-s"],
+["15","Painter Fainter","buZz2Nbb7j4"],
+["16","Can't Think of Something Besides Wheely","6RTyId1xcwE"],
+["17","You're My Favorite Star!","IKu8h0HTgCw"],
+["18","Shut Up Ink!","VOVOTJuCGic"],
+["19","Who Will Advance, Who Will Stand No Chance?","3HEYP1NIIas"],
+["20","Deal With It","Y3pl963JdR4"]
+]},
+beansshow:{
+title:"Bean's Show",subtitle:"9 Episodes",creator:"Sacri",
+episodes:[
+["1","Forgot The Secondly","k6EQHD4oD9I"],
+["2","The Worst Day of Tape Measure's Life","pQkuIEe15Q0"],
+["3","The Elephants Cried","XqNezWjdQwo"],
+["4","Return Of The Bubbling Boy","IIv2RqsUdQw"],
+["5","The Lollipop Of Doom","bw75dWwkG_8"],
+["6","Vitamin C Saves The World","y8RWyNHpP6Q"],
+["7","Never Trust Your Friends","FKNSU_dSRdU"],
+["8","Host The Most","erFdDRK4PHc"],
+["9","I'll Miss You","2exTeJkVbSo"]
+]},
+battleforgrandma:{
+title:"Battle for Grandma",subtitle:"9 Episodes · Short Show",creator:"Sacri",
+episodes:[
+["1","They Call It An \"Object Show\"","g68TzTVFz-k"],
+["2","broken leg broken heart","HBBXX8ZmDKo"],
+["3","Notification Bell Is In This Episode","_AmbCJ29Fk4"],
+["4","that one episode with that joke that made me laugh a little bit","Ji1ToeB3bEI"],
+["5","leg day","Dk6l5b0kjzQ"],
+["6","angry birds space","6nuCBAFD_jk"],
+["7","Suck it up, Buttercup!","d4TZytXzIXQ"],
+["8","doors galore","WKfnCrdXNe4"],
+["9","they call it a finale","28DTpxXrPJQ"]
+]},
+"5sobe":{
+title:"5 Secondly Object Show",subtitle:"4 Seasons · 29 Episodes",creator:"Sacri",
+episodes:[
+["1","that's not my baby","uqMFmrvsIMI"],
+["2","Local 59","4gM8XcllbZU"],
+["3","Lol","jkSp9lFVarI"],
+["4","today's very special episode","lUYf1Krpbsw"],
+["5","battle for drea","Sky8615kwos"],
+["6","not the finale","y3jPc499ReM"],
+["7","insanity","uZ6-iKE_IPI"],
+["8","AHHHHH","6R1_W-RmdKg"],
+["9","the zone","uObDz8Atcrk"]
+],
+seasons:{
+"Season 2":[
+["1","the creation of a character","pCrrP--rzPQ"],
+["2","Do not talk to the grandma","s32y6gwrAk4"],
+["3","way bay hay lay","lb4I22Fgz3c"],
+["4","you didnt do the thing","xEsTZn-ZgD0"],
+["5","this is the argument episode","89UXnmdE76Y"],
+["6","the object show 8-ball has something to say","Ac78At2UhCY"]
+],
+"Season 3":[
+["1","object show hotel yummy","kf7UlJuHsX8"],
+["2","a long drawn out joke","C34tXeALESE"],
+["3","There is a new character","uQwR-6aQiPA"],
+["4","the musical episode","i2YaYLSH9kM"],
+["5","happy orange bug","LRO-dHl_Y7k"],
+["6","dance till you awesome","priKtBLWVgA"],
+["7","the rich get richer","XTvwTfNDfH8"]
+],
+"Season 4":[
+["1","Bean's Show Is Still Happening","ZCFVJaxy-AY"],
+["2","Y is for YehsreH","QcIPo29jg9M"],
+["3","The Greatest Worst Colour","2nlwY76EqNE"],
+["4","Loss Of A Loved One","0sBXYgm4gVk"],
+["5","Why Did The Chicken","EiXvsXWi-24"],
+["6","The Legal Fee","LvYARmgSrcQ"],
+["7","No More Breakfast Today","nx2bSnETSjM"]
+]
+}
+},
+ii:{
+title:"Inanimate Insanity",subtitle:"3 Seasons · Inanimate Insanity",creator:"AnimationEpic",
+episodes:[
+["1","The Crappy Cliff","lcGtU2eYeyU"],
+["2","A Lemony Lesson","iHQWL7CV4Sk"],
+["3","The Arena of Death","8RmAALsq48k"],
+["4","One-Shot Wonder","8k7V0Z9DQbs"],
+["5","The Stacker","IrG-bBk2WGc"],
+["5.5","A New Stage In The Game","BDEk0TVmW0w"],
+["6","War de Guacamole","Sz9wBEjMCT0"],
+["7","Sugar Rush","dZ9N0UGHheM"],
+["8","4Seeing the Future","e9fBRfm9Z0w"],
+["9","The Snowdown","H_KyjJaEz3s"],
+["10","Double Digit Desert","eo6UA1XST70"],
+["11","Aquatic Conflict","x1OL_VQr874"],
+["12","Crappy Anniversary","vVVbF1Hzx3k"],
+["13","Inanimate Smackdown","_XCB0m0RzUc"],
+["14","The Great Escape","U0Tz8-C5xyE"],
+["15","The Tile Divide","K_Wnn7nUePQ"],
+["16","The Penultimate Poll","IHi-li1Vr-g"],
+["17","Journey Through Memory Lane (Part 1)","vFHoGWZPa3U"],
+["18","Journey Through Memory Lane (Part 2)","vEOd2TNtO3A"]
+],
+seasons:{
+"Season 2":[
+["1","Breaking the Ice","xEOUmwUB_cE"],
+["2","Marsh on Mars","0tbpQ3jccbk"],
+["3","Tri Your Best","nrzRpAZibVc"],
+["4","Cooking for the Grater Good","l1-EsJtvm5w"],
+["5","A Kick in the Right Direction","5loEcrE1IvQ"],
+["6","Let 'Er R.I.P.","dZft9ZHXWcE"],
+["7","Everything's A-OJ","scwqoN66DU0"],
+["8","Theft and Battery","omKX_3r4lxQ"],
+["9","Rain On Your Charade","ISpb8XU_0mU"],
+["10","Mazed and Confused","Q4QADdy6rK4"],
+["11","Kick the Bucket","IDlULbpnKA0"],
+["12","Alternate Reality Show","0vh5szkAdkY"],
+["13","Mine Your Own Business","ayHy91TVX1c"],
+["14","Hatching the Plan","-Nom7K4Rqi0"],
+["15","Truth or Flare","hK4Va5Tgrjs"],
+["16","The Reality of the Situation","WKvS5_h3dQs"],
+["17","Through No Choice of Your Own","7etjFwAeKcA"],
+["18","Objects in Mirror","xSeVhTmLHHM"]
+],
+"Season 3":[
+["1","Stranded in Paradise","Zve3CVjFSww"],
+["2","The Shame of the Name","7B5aaXoHEIQ"],
+["3","Snapshot Showdown","HcfcU6xiS8E"],
+["4","The Overthinkers","TlECMq4xq9c"],
+["5","Tragedy at 60 Feet","1bdRoqfqZn8"],
+["6","Try Not To Laugh Challenge","5pRObL-UI9o"],
+["7","Best Served Cold","npdiZGfzJ4A"],
+["8","Out of Body Experience","7fQObkqZOEU"],
+["9","Title TBD","Q9VLtSN8nSA"],
+["10","I Am Chocolate!","5XY03gLSH3k"],
+["11","Pesty Besties","h1mfR-ZjU2g"],
+["12","Home Is Where the Heart Is","nR0KwNasxP4"],
+["13","Friend or Froze","dhoUn4uE9qM"],
+["14","Spring on the Breakfast!","NYkH1z6LMEg"],
+["15","Blue Buried","nH4J2JIbjCw"],
+["16","The Great Bluish Bake Off","qsNmD6vqdTY"],
+["17","The Show Must Go On","8GeDCYMjtjc"],
+["18","A Jury of Your Fears","nz0J7yq4AoE"],
+["19","You Can't Do This Forever","ZySsQG1WK6w"]
+]
+}
+},
+burner:{
+title:"BURNER",subtitle:"5 Episodes",creator:"Sacri",
+episodes:[
+["1","Introductions Are Not My Forte","tw-EVHk3btQ"],
+["2","It Was All Hidden","M8iuZNQqQq4"],
+["3","Trip to Invisible Town","8qhFJu6gMmg"],
+["4","Reunite The Internship","INbL59UT6d4"],
+["5","Falling Into Place","LSI5trkX6B4"]
+]
+},
+thenightlymanor:{
+title:"The Nightly Manor",subtitle:"6 Parts · 2 Chapters",creator:"Allenimations",
+episodes:[
+["1","Visitors, Invited!","T1w9gjxShbo"],
+["2","Rescue, Underway!","N8njUkit0eE"],
+["3","Survive!","jblwlgIcQes"],
+["4","Any Day Now","fTar7dVLofw"],
+["5","All The World & You & Me","03dIz0y1DAc"],
+["6","Some Things Just Stick In Your Mind","A43PUiqnyEY"]
+]}
+};
+
+/* NAVIGATION */
+const viewIds=["homeView","showView","playerView","searchView","votingView","wikiView"];
+function showView(id){
+viewIds.forEach(viewId=>document.getElementById(viewId).classList.toggle("active",viewId===id));
+window.scrollTo({top:0,behavior:"smooth"});
+}
+function goHome(){showView("homeView")}
+function browseShows(){document.querySelector(".creator-section").scrollIntoView({behavior:"smooth"})}
+
+/* PLAY BFDIA 5B */
+function openBFDIA5b(){
+window.open("https://coppersalts.github.io/HTML5b/","_blank","noopener,noreferrer");
+}
+
+/* SHOWS AND EPISODES */
+let currentShow="bfdi",currentEpisode=0;
+let currentSeason="Season 1";
+
+function getCurrentEpisodes(){
+const show=shows[currentShow];
+if(currentSeason!=="Season 1"&&show.seasons){
+return show.seasons[currentSeason]||[];
+}
+return show.episodes;
+}
+
+function changeSeason(season){
+currentSeason=season;
+currentEpisode=0;
+renderEpisodes();
+}
+
+function openShow(showId){
+const show=shows[showId];
+if(!show)return;
+currentShow=showId;
+currentSeason="Season 1";
+document.getElementById("showTitle").textContent=show.title;
+document.getElementById("showSubtitle").textContent=show.subtitle+(show.creator?" · Made by "+show.creator:"");
+renderEpisodes();
+showView("showView");
+}
+
+function thumbnail(videoId){return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`}
+
+function renderEpisodes(){
+const show=shows[currentShow];
+const episodes=getCurrentEpisodes();
+const controls=document.getElementById("seasonControls");
+
+if(show.seasons){
+const seasonNames=["Season 1",...Object.keys(show.seasons)];
+controls.innerHTML=`
+<div class="vote-controls">
+<select onchange="changeSeason(this.value)">
+${seasonNames.map(season=>`<option value="${season}" ${currentSeason===season?"selected":""}>${season}</option>`).join("")}
+</select>
+</div>`;
+}else{
+controls.innerHTML="";
+}
+
+if(episodes.length===0){
+document.getElementById("episodeGrid").innerHTML='<p class="empty">Episodes for this season have not been added yet.</p>';
+return;
+}
+
+document.getElementById("episodeGrid").innerHTML=episodes.map((episode,index)=>`
+<div class="episode-card" onclick="playEpisode(${index})">
+<img src="${thumbnail(episode[2])}" alt="${episode[1]}" loading="lazy">
+<h3>${episode[0]} · ${episode[1]}</h3>
+<p>${show.title}${show.seasons?" · "+currentSeason:""}</p>
+</div>`).join("");
+}
+
+/* VIDEO PLAYER */
+function destroyYouTubePlayer(){
+if(youtubePlayer){
+try{youtubePlayer.destroy()}catch(error){console.warn("Player cleanup:",error)}
+youtubePlayer=null;
+}
+}
+
+function playEpisode(index){
+const show=shows[currentShow],episode=getCurrentEpisodes()[index];
+if(!episode)return;
+currentEpisode=index;
+destroyYouTubePlayer();
+document.getElementById("playerShowTitle").textContent=show.title+(show.seasons?" · "+currentSeason:"");
+document.getElementById("videoTitle").textContent=episode[0]+" · "+episode[1];
+document.getElementById("videoDescription").textContent="Episode from "+show.title+".";
+document.getElementById("videoPlayer").innerHTML=`<iframe id="youtubePlayer" src="https://www.youtube.com/embed/${episode[2]}?enablejsapi=1&autoplay=1&origin=${encodeURIComponent(location.origin)}" title="${episode[1]}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+showView("playerView");
+if(youtubeAPIReady&&window.YT&&window.YT.Player)createYouTubePlayer();
+else loadYouTubeAPI();
+}
+
+function playNext(){
+const episodes=getCurrentEpisodes();
+if(currentEpisode<episodes.length-1)playEpisode(currentEpisode+1);
+}
+
+function playPrevious(){
+if(currentEpisode>0)playEpisode(currentEpisode-1);
+}
+
+function backToEpisodes(){
+destroyYouTubePlayer();
+document.getElementById("videoPlayer").innerHTML="";
+document.getElementById("showTitle").textContent=shows[currentShow].title;
+document.getElementById("showSubtitle").textContent=shows[currentShow].subtitle+(shows[currentShow].creator?" · Made by "+shows[currentShow].creator:"");
+renderEpisodes();
+showView("showView");
+}
+
+/* VOTING DATA */
+const votingData={
+bfdi:{
+"2":{
+title:"Barriers and Pitfalls",totalVotes:7,eliminated:"Flower",
+contestants:[
+["Leafy",0,"Leafy_intro_(BFB).png"],["Needle",0,"Needle_1.png"],["Ice Cube",0,"1479039877881.png"],
+["Rocky",0,"Rocky_sit.png"],["Teardrop",0,"TeardropBFDIAintro.png"],["Coiny",0,"BFDIAintroCoiny.png"],
+["Snowball",0,"Snowball_BFB_Intro.png"],["Tennis Ball",1,"Tennis_Ball_9.png"],
+["Golf Ball",1,"GolfBall_Stand_BFDIA.png"],["Flower",4,"Flower_BFB3.png"]
+],
+extraVote:{label:'"Sam"',votes:1,note:'The Announcer counted one vote for "Sam", whoever that is. Sam is NOT a contestant.'}
+},
+"3":{
+title:"Are You Smarter Than a Snowball?",totalVotes:12,eliminated:"Spongy",
+contestants:[["Firey",1,null],["Pin",0,null],["Pencil",0,null],["Pen",1,null],["Bubble",0,null],["Match",1,null],["Eraser",0,null],["Woody",3,null],["Spongy",4,null],["Blocky",2,null]]
+},
+"4":{
+title:"Sweet Tooth",totalVotes:12,eliminated:"Blocky",
+contestants:[["Firey",0,null],["Pin",1,null],["Pencil",0,null],["Pen",0,null],["Bubble",0,null],["Match",1,null],["Eraser",0,null],["Woody",4,null],["Blocky",6,null]]
+},
+"6":{
+title:"Power of Three",totalVotes:13,eliminated:"Pin",
+contestants:[["Pencil",0,null],["Bubble",1,null],["Firey",1,null],["Match",1,null],["Eraser",2,null],["Pen",3,null],["Pin",5,null]]
+},
+"7":{
+title:"Puzzling Mysteries",totalVotes:18,eliminated:"Needle",
+contestants:[["Ice Cube",1,null],["Coiny",5,null],["Needle",12,null]],
+note:"Needle used her Win Token, reducing her 12 votes to 6, but she still had the most votes."
+},
+"8":{
+title:"Cycle of Life",totalVotes:0,contestants:[],
+note:"There was no Cake at Stake in this episode, so no votes were counted."
+},
+"9":{
+title:"Insectophobe's Nightmare",totalVotes:28,rejoined:"Blocky",
+contestants:[["Woody",1,null],["Pin",4,null],["Spongy",4,null],["Flower",4,null],["Needle",7,null],["Blocky",8,null]],
+note:"This was a rejoin vote. Blocky received the most votes and rejoined the competition."
+},
+"10":{
+title:"Crybaby!",totalVotes:29,eliminated:"Teardrop",
+contestants:[["Ice Cube",1,null],["Blocky",2,null],["Leafy",3,null],["Teardrop",5,null],["Snowball",18,null]],
+note:"The contestants voted on which of Teardrop or Snowball would join the other team. Teardrop was not chosen."
+},
+"11":{
+title:"Lofty",totalVotes:37,eliminated:"Golf Ball",
+contestants:[["Tennis Ball",2,null],["Firey",3,null],["Coiny",5,null],["Golf Ball",12,null],["Rocky",15,null]],
+note:"Golf Ball used her Win Token, reducing her 12 votes to 6. The other team chose Rocky, so Golf Ball was eliminated."
+}
+},
+bfdia:{},idfb:{},bfb:{}
+};
+
+/* VOTING HISTORY */
+function openVotingHistory(){showView("votingView");changeVoteShow()}
+function changeVoteShow(){
+const showId=document.getElementById("voteShowSelect").value;
+const episodeSelect=document.getElementById("voteEpisodeSelect");
+const episodes=votingData[showId]||{};
+const availableEpisodes=Object.keys(episodes);
+episodeSelect.innerHTML="";
+if(availableEpisodes.length===0){
+episodeSelect.innerHTML='<option value="">No voting data yet</option>';
+renderVotingHistory();return;
+}
+availableEpisodes.forEach(episodeNumber=>{
+const option=document.createElement("option");
+option.value=episodeNumber;option.textContent="Episode "+episodeNumber;
+episodeSelect.appendChild(option);
+});
+renderVotingHistory();
+}
+
+function renderVotingHistory(){
+const showId=document.getElementById("voteShowSelect").value;
+const episodeNumber=document.getElementById("voteEpisodeSelect").value;
+const content=document.getElementById("votingContent");
+const episode=votingData[showId]?.[episodeNumber];
+if(!episode){
+content.innerHTML=`<div class="vote-note"><h2>Voting data coming soon!</h2><p>No voting results have been added for this show yet. More episodes will appear here as their vote data is added.</p></div>`;
+return;
+}
+const contestantCards=episode.contestants.map(contestant=>{
+const name=contestant[0],votes=contestant[1],imageName=contestant[2];
+const imageURL=imageName?"https://battlefordreamisland.fandom.com/wiki/Special:FilePath/"+encodeURIComponent(imageName):"";
+const imageHTML=imageName?`<img src="${imageURL}" alt="${name}" loading="lazy" onerror="this.style.display='none'">`:"";
+const status=name===episode.eliminated?'<div class="vote-label vote-eliminated">ELIMINATED</div>':name===episode.rejoined?'<div class="vote-label vote-safe">REJOINED</div>':'<div class="vote-label vote-safe">SAFE</div>';
+return `<div class="vote-card">${imageHTML}<h3>${name}</h3><div class="vote-count">${votes}</div><div class="vote-label">${votes===1?"vote":"votes"}</div>${status}</div>`;
+}).join("");
+const recordedVotes=episode.contestants.reduce((sum,contestant)=>sum+contestant[1],0);
+const extraVoteHTML=episode.extraVote?`<div class="vote-note"><strong>Unassigned vote: ${episode.extraVote.label}</strong><p>${episode.extraVote.note}</p><p>This vote is included in the total, but it is NOT assigned to a contestant.</p></div>`:"";
+const noteHTML=episode.note?`<div class="vote-note"><p>${episode.note}</p></div>`:"";
+const hasVoting=episode.totalVotes>0||episode.extraVote;
+content.innerHTML=`
+<h2 class="vote-heading">BFDI ${episodeNumber} · ${episode.title}</h2>
+<p class="vote-summary">${hasVoting?"Cake at Stake voting results":"No voting took place"}</p>
+${hasVoting?`<div class="vote-total"><span>Total votes announced</span><strong>${episode.totalVotes}</strong></div>`:""}
+${episode.contestants.length?`<div class="vote-grid">${contestantCards}</div>`:""}
+${noteHTML}${extraVoteHTML}
+${hasVoting?`<div class="vote-total"><span>Votes for actual contestants</span><strong>${recordedVotes}</strong></div>`:""}
+${episode.extraVote?`<div class="vote-total"><span>Contestant votes + unassigned vote</span><strong>${recordedVotes+episode.extraVote.votes} / ${episode.totalVotes}</strong></div>`:""}`;
+}
+
+/* BFDI WIKI */
+const wikiCharacters=[
+...`Blocky,Bubble,Coiny,David,Eraser,Firey,Flower,Golf Ball,Ice Cube,Leafy,Match,Needle,Pen,Pencil,Pin,Rocky,Snowball,Spongy,Teardrop,Tennis Ball,Woody`.split(",").map(name=>({name,season:"BFDI",role:"Contestant"})),
+...`Bomby,Book,Donut,Dora,Fries,Gelatin,Nickel,Puffball,Ruby,Yellow Face`.split(",").map(name=>({name,season:"BFDIA",role:"Contestant"})),
+{name:"Evil Leafy",season:"IDFB",role:"Character"},
+...`8-Ball,Balloony,Barf Bag,Basketball,Bell,Black Hole,Bottle,Bracelety,Cake,Clock,Cloudy,Eggy,Fanny,Firey Jr.,Foldy,Gaty,Grassy,Lightning,Liy,Lollipop,Loser,Marker,Naily,Pie,Pillow,Profily,Remote,Robot Flower,Roboty,Saw,Stapy,Taco,Tree,TV`.split(",").map(name=>({name,season:"BFB",role:"Contestant"})),
+...`Price Tag,Winner`.split(",").map(name=>({name,season:"TPOT",role:"Contestant"})),
+...`Beach Ball,Fern,Hot Dog,Jammy,Money,Needy,Rose,Ruler,Sidewalky,Sticker,Toothpaste`.split(",").map(name=>({name,season:"BFDIE",role:"Contestant"})),
+...`Rubber Spatula,Shampoo,Kitchen Sink,Scissors,Snare Drum,Conch Shell,Boom Mic,Clapboard,Leek,9-Ball,Camera,Blender,Onigiri,Discy, VhSy,Income Tax Return Document,Salt Lamp,PDA,Anchor,Tape,Shopping Cart,Battery,Avocado,Nonexisty`.split(",").map(name=>({name,season:"Failed Debutants",role:"Failed Debutant"})),
+...`Announcer,Four,X,Two,Purple Face,Firey Speaker Box,Flower Speaker Box,Puffball Speaker Box,Bugs,Fish Monster,Host Bug`.split(",").map(name=>({name,season:"Hosts",role:"Host"}))
+];
+let wikiLoaded=false,wikiLoading=false;
+
+function wikiEscape(value){
+return String(value||"").replace(/[&<>"']/g,character=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[character]));
+}
+
+function openWiki(){
+showView("wikiView");
+if(!wikiLoaded&&!wikiLoading)loadWikiProfiles();else renderWiki();
+}
+
+function renderWiki(){
+const search=(document.getElementById("wikiSearch")?.value||"").trim().toLowerCase();
+const season=document.getElementById("wikiSeasonFilter")?.value||"all";
+const grid=document.getElementById("wikiCharacters"),count=document.getElementById("wikiCount");
+if(!grid||!count)return;
+const filtered=wikiCharacters.filter(character=>{
+const matchesSearch=character.name.toLowerCase().includes(search)||(character.description||"").toLowerCase().includes(search);
+return matchesSearch&&(season==="all"||character.season===season);
+});
+count.textContent=`${filtered.length} characters`+(wikiLoading?" · loading pictures and descriptions...":"");
+grid.innerHTML=filtered.map(character=>{
+const index=wikiCharacters.indexOf(character);
+const image=character.image?`<img src="${wikiEscape(character.image)}" alt="${wikiEscape(character.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">`:"";
+const fallback=`<div class="wiki-image-fallback" style="${character.image?"display:none":""}">${wikiEscape(character.name.charAt(0))}</div>`;
+const description=character.description||(wikiLoaded?"No character description is available yet.":"Character information is loading...");
+return `<article class="wiki-card" onclick="openWikiCharacter(${index})" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openWikiCharacter(${index});}">
+<div class="wiki-image-wrap">${image}${fallback}</div>
+<div class="wiki-card-info"><h3>${wikiEscape(character.name)}</h3><span class="wiki-season">${wikiEscape(character.role)} · ${wikiEscape(character.season)}</span><p class="wiki-description">${wikiEscape(description)}</p></div>
+</article>`;
+}).join("")||'<p class="empty">No characters found.</p>';
+}
+
+function openWikiCharacter(index){
+const character=wikiCharacters[index];if(!character)return;
+const modal=document.getElementById("wikiModal"),content=document.getElementById("wikiModalContent");
+const wikiTitle=encodeURIComponent(character.name.replace(/ /g,"_"));
+const wikiURL="https://battlefordreamisland.fandom.com/wiki/"+wikiTitle;
+const imageHTML=character.image?`<img class="wiki-modal-image" src="${wikiEscape(character.image)}" alt="${wikiEscape(character.name)}" onerror="this.outerHTML='<div class=&quot;wiki-modal-fallback&quot;>${wikiEscape(character.name.charAt(0))}</div>'">`:`<div class="wiki-modal-fallback">${wikiEscape(character.name.charAt(0))}</div>`;
+content.innerHTML=`<h1>${wikiEscape(character.name)}</h1><span class="wiki-season">${wikiEscape(character.role)} · ${wikiEscape(character.season)}</span>${imageHTML}<p class="wiki-modal-description">${wikiEscape(character.description||"No description is currently available. Visit the character's Wiki page for more information.")}</p><a class="wiki-modal-link" href="${wikiURL}" target="_blank" rel="noopener">Open full Wiki page ↗</a>`;
+modal.hidden=false;document.body.style.overflow="hidden";
+}
+
+function closeWikiModal(event){
+if(event&&event.target!==document.getElementById("wikiModal"))return;
+const modal=document.getElementById("wikiModal");if(modal)modal.hidden=true;
+document.body.style.overflow="";
+}
+
+document.addEventListener("keydown",event=>{
+if(event.key==="Escape"){
+const modal=document.getElementById("wikiModal");
+if(modal&&!modal.hidden)closeWikiModal();
+}
+});
+
+async function loadWikiProfiles(){
+wikiLoading=true;renderWiki();
+const api="https://battlefordreamisland.fandom.com/api.php",batchSize=35;
+try{
+for(let start=0;start<wikiCharacters.length;start+=batchSize){
+const batch=wikiCharacters.slice(start,start+batchSize);
+const titles=batch.map(character=>character.name).join("|");
+const params=new URLSearchParams({action:"query",format:"json",formatversion:"2",prop:"pageimages|extracts",piprop:"thumbnail",pithumbsize:"360",exintro:"1",explaintext:"1",redirects:"1",titles,origin:"*"});
+const response=await fetch(`${api}?${params.toString()}`);
+if(!response.ok)throw new Error("Wiki request failed");
+const data=await response.json(),pages=data.query?.pages||[];
+pages.forEach(page=>{
+const pageTitle=(page.title||"").toLowerCase();
+const character=wikiCharacters.find(item=>item.name.toLowerCase()===pageTitle);
+if(!character)return;
+character.image=page.thumbnail?.source||"";
+character.description=(page.extract||"").replace(/\s+/g," ").trim().slice(0,360);
+});
+renderWiki();
+}
+wikiLoaded=true;
+}catch(error){
+console.warn("Could not load BFDI Wiki data:",error);
+wikiCharacters.forEach(character=>{
+if(!character.description)character.description="Open the character's Wiki page for more information.";
+});
+}finally{wikiLoading=false;renderWiki()}
+}
+
+/* SEARCH */
+document.getElementById("searchInput").addEventListener("keydown",event=>{
+if(event.key!=="Enter")return;
+
+const query=event.target.value.trim().toLowerCase();
+if(!query)return;
+
+const results=[];
+
+Object.entries(shows).forEach(([showId,show])=>{
+
+// Search the main episode list
+show.episodes.forEach((episode,index)=>{
+if(episode.join(" ").toLowerCase().includes(query)){
+results.push({
+showId,
+episode,
+index,
+showTitle:show.title,
+seasonName:show.seasons?"Season 1":null
+});
+}
+});
+
+// Search additional seasons
+if(show.seasons){
+Object.entries(show.seasons).forEach(([seasonName,seasonEpisodes])=>{
+seasonEpisodes.forEach((episode,index)=>{
+if(episode.join(" ").toLowerCase().includes(query)){
+results.push({
+showId,
+episode,
+index,
+showTitle:show.title,
+seasonName
+});
+}
+});
+});
+}
+
+});
+
+document.getElementById("searchSubtitle").textContent=
+results.length+' results for "'+query+'"';
+
+const resultGrid=document.getElementById("searchResults");
+
+if(results.length===0){
+resultGrid.innerHTML='<p class="empty">No episodes found.</p>';
+}else{
+resultGrid.innerHTML=results.map((result,resultIndex)=>`
+<div class="episode-card" onclick="openSearchResult(${resultIndex})">
+<img src="${thumbnail(result.episode[2])}" alt="${result.episode[1]}" loading="lazy">
+<h3>${result.episode[0]} · ${result.episode[1]}</h3>
+<p>${result.showTitle}${result.seasonName?" · "+result.seasonName:""}</p>
+</div>
+`).join("");
+}
+
+window.currentSearchResults=results;
+showView("searchView");
+});
+
+function openSearchResult(resultIndex){
+const result=window.currentSearchResults?.[resultIndex];
+if(!result)return;
+
+currentShow=result.showId;
+
+currentSeason=result.seasonName||"Season 1";
+
+playEpisode(result.index);
+}
+</script>
+</body>
+</html>
